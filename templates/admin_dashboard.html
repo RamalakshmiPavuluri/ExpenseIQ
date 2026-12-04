@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseIQ - Admin Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            margin: 0;
+            padding: 25px;
+            color: #263238;
+        }
+
+        h1 {
+            color: #172554;
+        }
+
+        h2 {
+            color: #172554;
+            margin-top: 35px;
+        }
+
+        .top-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .logout {
+            background: #dc2626;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .card p {
+            font-size: 27px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .ai-section {
+            background: white;
+            padding: 22px;
+            margin-top: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        .ai-section h2 {
+            margin-top: 0;
+        }
+
+        .ai-section li {
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+
+        .ai-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .trend {
+            font-weight: bold;
+            color: #0f766e;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>ExpenseIQ Admin Dashboard</h1>
+    <p>Welcome, Administrator!</p>
+
+    <div class="top-buttons">
+
+        <a class="btn" href="{{ url_for('main.manage_users') }}">
+            Manage Users
+        </a>
+
+        <a class="btn" href="{{ url_for('main.manage_departments') }}">
+            Manage Departments
+        </a>
+
+        <a class="btn logout" href="{{ url_for('auth.logout') }}">
+            Logout
+        </a>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- GENERAL DASHBOARD STATISTICS -->
+    <!-- ================================= -->
+
+    <h2>System Overview</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Users</h3>
+            <p>{{ total_users }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Employees</h3>
+            <p>{{ employee_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Managers</h3>
+            <p>{{ manager_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Expenses</h3>
+            <p>{{ total_expenses }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Pending Expenses</h3>
+            <p>{{ pending_expenses }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Approved Expenses</h3>
+            <p>{{ approved_expenses }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Rejected Expenses</h3>
+            <p>{{ rejected_expenses }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Expense Amount</h3>
+            <p>₹{{ "%.2f"|format(total_amount) }}</p>
+        </div>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- AI FINANCIAL INSIGHTS -->
+    <!-- ================================= -->
+
+    <div class="ai-section">
+
+        <h2>AI Financial Insights</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Spending</h3>
+                <p class="ai-value">
+                    ₹{{ financial_insights.total_spending }}
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Average Expense</h3>
+                <p class="ai-value">
+                    ₹{{ financial_insights.average_expense }}
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Highest Spending Category</h3>
+                <p>{{ financial_insights.highest_category }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Highest Category Amount</h3>
+                <p>
+                    ₹{{ financial_insights.highest_category_amount }}
+                </p>
+            </div>
+
+        </div>
+
+        <h3>Financial Observations</h3>
+
+        <ul>
+            {% for insight in financial_insights.insights %}
+                <li>{{ insight }}</li>
+            {% else %}
+                <li>No financial insights available.</li>
+            {% endfor %}
+        </ul>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- AI SPENDING RECOMMENDATIONS -->
+    <!-- ================================= -->
+
+    <div class="ai-section">
+
+        <h2>AI Spending Recommendations</h2>
+
+        <ul>
+            {% for recommendation in spending_recommendations %}
+                <li>{{ recommendation }}</li>
+            {% else %}
+                <li>No recommendations available.</li>
+            {% endfor %}
+        </ul>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- MANAGER ANALYTICS -->
+    <!-- ================================= -->
+
+    <div class="ai-section">
+
+        <h2>Manager Analytics and Policy Overview</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Expenses</h3>
+                <p>{{ manager_analytics.total_expenses }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Spending</h3>
+                <p>₹{{ manager_analytics.total_spending }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Approved</h3>
+                <p>{{ manager_analytics.approved }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Pending</h3>
+                <p>{{ manager_analytics.pending }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Rejected</h3>
+                <p>{{ manager_analytics.rejected }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Policy Review Required</h3>
+                <p>{{ manager_analytics.policy_review }}</p>
+            </div>
+
+        </div>
+
+        <p>
+            Policy Review Required indicates expenses exceeding
+            the category limits configured in the analytics module.
+        </p>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- FUTURE EXPENSE PREDICTION -->
+    <!-- ================================= -->
+
+    <div class="ai-section">
+
+        <h2>AI Future Expense Prediction</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Predicted Next Month Spending</h3>
+                <p>
+                    ₹{{ expense_prediction.predicted_amount }}
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Average Monthly Spending</h3>
+                <p>
+                    ₹{{ expense_prediction.average_monthly_spending }}
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Spending Trend</h3>
+                <p class="trend">
+                    {{ expense_prediction.trend }}
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Months Analyzed</h3>
+                <p>
+                    {{ expense_prediction.months_analyzed }}
+                </p>
+            </div>
+
+        </div>
+
+        <p>{{ expense_prediction.message }}</p>
+
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- ALL EXPENSE RECORDS -->
+    <!-- ================================= -->
+
+    <h2>All Expense Records</h2>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Merchant</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Employee ID</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for expense in expenses %}
+
+                <tr>
+                    <td>{{ expense.id }}</td>
+                    <td>{{ expense.merchant }}</td>
+                    <td>
+                        ₹{{ "%.2f"|format(expense.amount or 0) }}
+                    </td>
+                    <td>{{ expense.category }}</td>
+                    <td>{{ expense.user_id }}</td>
+                    <td>{{ expense.status }}</td>
+
+                    <td>
+                        {% if expense.created_at %}
+                            {{ expense.created_at.strftime("%d-%m-%Y") }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7">No expenses available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</body>
+</html>

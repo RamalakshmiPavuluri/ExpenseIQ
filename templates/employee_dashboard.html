@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseIQ - Employee Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f1fa;
+            margin: 0;
+            padding: 30px;
+            color: #44415a;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #d9d2f0, #d7e8f7);
+            color: #40385e;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px #ddd5eb;
+        }
+
+        .header h1 {
+            margin-top: 0;
+        }
+
+        .header a {
+            color: #51477a;
+            font-weight: bold;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            margin-top: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px #ddd5eb;
+        }
+
+        h2 {
+            color: #625582;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #625582;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            margin: 9px 0;
+            border: 1px solid #ded6ed;
+            border-radius: 9px;
+            background: #faf8ff;
+            color: #44415a;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            background: #b9cfee;
+            color: #304766;
+            border: none;
+            padding: 13px 25px;
+            cursor: pointer;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #a1bde2;
+        }
+
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .submit-btn {
+            background: #c9bee9;
+            color: #40385e;
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+        }
+
+        .submit-btn:hover {
+            background: #b7a9df;
+        }
+
+        .upload-btn {
+            background: #b8dfd1;
+            color: #315d50;
+        }
+
+        .upload-btn:hover {
+            background: #a1d2c1;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #43866b;
+        }
+
+        .error {
+            color: #d16c83;
+        }
+
+        .flash-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-weight: bold;
+            line-height: 1.5;
+            border: 1px solid transparent;
+        }
+
+        .flash-message.warning {
+            background: #fff0cc;
+            color: #925500;
+            border: 1px solid #e6a23c;
+        }
+
+        .flash-message.success {
+            background: #e2f5e8;
+            color: #176b35;
+            border: 1px solid #62b879;
+        }
+
+        .flash-message.error {
+            background: #ffe5e8;
+            color: #a83248;
+            border: 1px solid #e58b9a;
+        }
+
+        .result {
+            background: #e9f5f0;
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 18px;
+            display: none;
+        }
+
+        .result p {
+            margin: 10px 0;
+        }
+
+        .section-description {
+            color: #77718d;
+            line-height: 1.6;
+        }
+
+        /* EXPENSE TABLE */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+            margin-top: 18px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #eee8f5;
+            text-align: left;
+            vertical-align: top;
+            font-size: 14px;
+        }
+
+        th {
+            background: #eee9f8;
+            color: #51477a;
+        }
+
+        tr:hover {
+            background: #faf8ff;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .pending {
+            background: #fff0cc;
+            color: #925500;
+        }
+
+        .approved {
+            background: #e2f5e8;
+            color: #176b35;
+        }
+
+        .rejected {
+            background: #ffe5e8;
+            color: #a83248;
+        }
+
+        .returned {
+            background: #e8e2f8;
+            color: #59458b;
+        }
+
+        .flagged {
+            background: #ffe5e8;
+            color: #a83248;
+        }
+
+        .passed {
+            background: #e2f5e8;
+            color: #176b35;
+        }
+
+        .history-link {
+            color: #625582;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .history-link:hover {
+            text-decoration: underline;
+        }
+
+        .remarks {
+            min-width: 180px;
+            white-space: normal;
+        }
+
+        .empty-message {
+            color: #77718d;
+            padding: 15px 0;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+        <h1>🌸 ExpenseIQ</h1>
+        <h2>Employee Dashboard</h2>
+        <p>Welcome, {{ current_user.username }}!</p>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {% if category == 'warning' %}
+                    ⚠️
+                {% elif category == 'success' %}
+                    ✅
+                {% elif category == 'error' %}
+                    ❌
+                {% endif %}
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <!-- RECEIPT UPLOAD SECTION -->
+
+    <div class="card">
+
+        <h2>📄 Upload Expense Receipt</h2>
+
+        <p class="section-description">
+            Upload your receipt. ExpenseIQ will scan it
+            and extract merchant, date, amount and tax information.
+        </p>
+
+        <form id="receiptForm">
+
+            <label>Select Receipt (PNG, JPG, JPEG or PDF)</label>
+
+            <input
+                type="file"
+                id="receiptFile"
+                name="receipt"
+                accept=".png,.jpg,.jpeg,.pdf"
+                required
+            >
+
+            <button type="submit"
+                    id="uploadButton"
+                    class="upload-btn">
+                Upload and Scan Receipt
+            </button>
+
+        </form>
+
+        <p id="uploadMessage" class="message"></p>
+
+        <div id="scanResult" class="result">
+
+            <h3>Receipt Scan Results</h3>
+
+            <p><strong>Merchant:</strong>
+                <span id="merchantResult"></span>
+            </p>
+
+            <p><strong>Date:</strong>
+                <span id="dateResult"></span>
+            </p>
+
+            <p><strong>Total Amount:</strong>
+                ₹<span id="amountResult"></span>
+            </p>
+
+            <p><strong>Tax Amount:</strong>
+                ₹<span id="taxResult"></span>
+            </p>
+
+            <p><strong>Scan Status:</strong>
+                <span id="statusResult"></span>
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- EXPENSE SUBMISSION SECTION -->
+
+    <div class="card">
+
+        <h2>✨ Submit New Expense</h2>
+
+        <p class="section-description">
+            Enter your expense details below.
+            ExpenseIQ automatically categorizes your expense
+            and checks for suspicious amounts and company policies.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('main.add_expense') }}">
+
+            <label>Merchant Name</label>
+
+            <input
+                type="text"
+                name="merchant"
+                placeholder="Enter merchant name"
+                required
+            >
+
+            <label>Amount (₹)</label>
+
+            <input
+                type="number"
+                name="amount"
+                placeholder="Enter amount"
+                min="0.01"
+                step="0.01"
+                required
+            >
+
+            <label>Expense Category</label>
+
+            <select name="category">
+                <option value="">AI will automatically categorize</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Accommodation">Accommodation</option>
+                <option value="Office Supplies">Office Supplies</option>
+                <option value="Communication">Communication</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label>Expense Description</label>
+
+            <textarea
+                name="description"
+                placeholder="Explain the purpose of this expense"
+                rows="4"
+                required
+            ></textarea>
+
+            <button type="submit" class="submit-btn">
+                Submit Expense ✨
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- MY EXPENSES AND VALIDATION STATUS -->
+
+    <div class="card">
+
+        <h2>📊 My Submitted Expenses</h2>
+
+        <p class="section-description">
+            Track your expense claims, AI validation results,
+            possible duplicate claims, suspicious claims and manager remarks.
+        </p>
+
+        {% if expenses %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Expense ID</th>
+                            <th>Merchant</th>
+                            <th>Amount</th>
+                            <th>Category</th>
+                            <th>Expense Status</th>
+                            <th>Validation</th>
+                            <th>Duplicate</th>
+                            <th>Suspicious</th>
+                            <th>Risk Level</th>
+                            <th>Validation Remarks</th>
+                            <th>Manager Remarks</th>
+                            <th>Approval History</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for expense in expenses %}
+
+                            <tr>
+
+                                <td>#{{ expense.id }}</td>
+
+                                <td>{{ expense.merchant }}</td>
+
+                                <td>
+                                    ₹{{ "%.2f"|format(expense.amount or 0) }}
+                                </td>
+
+                                <td>{{ expense.category or "Not specified" }}</td>
+
+                                <td>
+                                    {% if expense.status == "Approved" %}
+                                        <span class="status approved">
+                                            Approved
+                                        </span>
+                                    {% elif expense.status == "Rejected" %}
+                                        <span class="status rejected">
+                                            Rejected
+                                        </span>
+                                    {% elif expense.status == "Returned" %}
+                                        <span class="status returned">
+                                            Returned
+                                        </span>
+                                    {% else %}
+                                        <span class="status pending">
+                                            {{ expense.status }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if expense.validation_status == "Flagged" %}
+                                        <span class="status flagged">
+                                            Flagged
+                                        </span>
+                                    {% else %}
+                                        <span class="status passed">
+                                            {{ expense.validation_status or "Not checked" }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if expense.is_duplicate %}
+                                        <span class="status flagged">Yes</span>
+                                    {% else %}
+                                        No
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if expense.is_suspicious %}
+                                        <span class="status flagged">Yes</span>
+                                    {% else %}
+                                        No
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ expense.risk_level or "Not available" }}
+                                </td>
+
+                                <td class="remarks">
+                                    {{ expense.validation_remarks or "No remarks" }}
+                                </td>
+
+                                <td class="remarks">
+                                    {{ expense.manager_remarks or "Awaiting manager review" }}
+                                </td>
+
+                                <td>
+                                    <a
+                                        class="history-link"
+                                        href="{{ url_for('main.expense_history', expense_id=expense.id) }}"
+                                    >
+                                        View History
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty-message">
+                You have not submitted any expenses yet.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- RECEIPT SCANNER JAVASCRIPT -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("receiptForm");
+    const fileInput = document.getElementById("receiptFile");
+    const uploadButton = document.getElementById("uploadButton");
+    const message = document.getElementById("uploadMessage");
+    const result = document.getElementById("scanResult");
+
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const file = fileInput.files[0];
+
+        if (!file) {
+            message.textContent = "Please select a receipt first.";
+            message.className = "message error";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("receipt", file);
+
+        uploadButton.disabled = true;
+        uploadButton.textContent = "Scanning...";
+        message.textContent = "Uploading receipt...";
+        message.className = "message";
+
+        result.style.display = "none";
+
+        try {
+
+            const response = await fetch("/upload-receipt", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Upload failed");
+            }
+
+            message.textContent =
+                data.message || "Receipt uploaded successfully!";
+
+            message.className = "message success";
+
+            document.getElementById("merchantResult").textContent =
+                data.scanned_data?.merchant || "Not detected";
+
+            document.getElementById("dateResult").textContent =
+                data.scanned_data?.date || "Not detected";
+
+            document.getElementById("amountResult").textContent =
+                data.scanned_data?.total_amount ?? "Not detected";
+
+            document.getElementById("taxResult").textContent =
+                data.scanned_data?.tax_amount ?? "Not detected";
+
+            document.getElementById("statusResult").textContent =
+                data.status || "Uploaded";
+
+            result.style.display = "block";
+
+        } catch (error) {
+
+            message.textContent = error.message;
+            message.className = "message error";
+
+        } finally {
+
+            uploadButton.disabled = false;
+            uploadButton.textContent = "Upload and Scan Receipt";
+
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>

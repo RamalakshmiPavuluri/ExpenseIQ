@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Management | ExpenseIQ</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #263b70;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            background: #3155a4;
+        }
+
+        .delete {
+            background: #dc3545;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #edf1fa;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #e4f5e9;
+            border-radius: 6px;
+        }
+
+        .edit-form {
+            min-width: 180px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Department Management</h1>
+    <p>Manage departments and their allocated budgets.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Add New Department</h2>
+
+        <form action="{{ url_for('main.add_department') }}"
+              method="POST">
+
+            <label>Department Name</label>
+            <input type="text" name="name"
+                   placeholder="Enter department name" required>
+
+            <label>Description</label>
+            <textarea name="description"
+                      placeholder="Department description"></textarea>
+
+            <label>Department Budget (₹)</label>
+            <input type="number" name="budget"
+                   min="0" step="0.01" required>
+
+            <button type="submit">Add Department</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>All Departments</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Department</th>
+                    <th>Description</th>
+                    <th>Budget</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for department in departments %}
+                <tr>
+                    <td>{{ department.id }}</td>
+
+                    <td>
+                        {{ department.name }}
+                    </td>
+
+                    <td>
+                        {{ department.description or '-' }}
+                    </td>
+
+                    <td>
+                        ₹{{ "%.2f"|format(department.budget) }}
+                    </td>
+
+                    <td>
+                        <details>
+                            <summary>Edit</summary>
+
+                            <form class="edit-form"
+                                  action="{{ url_for('main.update_department', department_id=department.id) }}"
+                                  method="POST">
+
+                                <input type="text" name="name"
+                                       value="{{ department.name }}" required>
+
+                                <textarea name="description">{{ department.description or '' }}</textarea>
+
+                                <input type="number" name="budget"
+                                       value="{{ department.budget }}"
+                                       min="0" step="0.01" required>
+
+                                <button type="submit">Save Changes</button>
+                            </form>
+                        </details>
+
+                        <form action="{{ url_for('main.delete_department', department_id=department.id) }}"
+                              method="POST"
+                              onsubmit="return confirm('Delete this department?')">
+
+                            <button type="submit" class="delete">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="5">No departments added yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ url_for('main.admin') }}">Back to Admin Dashboard</a>
+
+</div>
+
+</body>
+</html>

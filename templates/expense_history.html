@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseIQ - Approval History</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f1fa;
+            padding: 25px;
+            color: #44415a;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px #ddd5eb;
+        }
+
+        h1, h2 {
+            color: #625582;
+        }
+
+        .details p {
+            line-height: 1.7;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee8f5;
+        }
+
+        th {
+            background: #eee9f8;
+            color: #51477a;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #c9bee9;
+            color: #40385e;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+        <h1>📋 Expense Approval History</h1>
+        <p>Complete record of expense submission and manager decisions.</p>
+    </div>
+
+    <div class="card details">
+
+        <h2>Expense Details</h2>
+
+        <p><strong>Expense ID:</strong> #{{ expense.id }}</p>
+
+        <p><strong>Merchant:</strong> {{ expense.merchant }}</p>
+
+        <p><strong>Amount:</strong>
+            ₹{{ "%.2f"|format(expense.amount or 0) }}
+        </p>
+
+        <p><strong>Category:</strong> {{ expense.category }}</p>
+
+        <p><strong>Current Status:</strong>
+            <span class="status">{{ expense.status }}</span>
+        </p>
+
+        <p><strong>Validation Status:</strong>
+            {{ expense.validation_status or "Not checked" }}
+        </p>
+
+        <p><strong>Validation Remarks:</strong>
+            {{ expense.validation_remarks or "No remarks" }}
+        </p>
+
+        <p><strong>Manager Remarks:</strong>
+            {{ expense.manager_remarks or "No manager remarks" }}
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Approval Timeline</h2>
+
+        {% if history %}
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date and Time</th>
+                            <th>Action</th>
+                            <th>Previous Status</th>
+                            <th>New Status</th>
+                            <th>Remarks</th>
+                            <th>Actor ID</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in history %}
+
+                            <tr>
+                                <td>
+                                    {{ record.created_at.strftime("%d-%m-%Y %I:%M %p") if record.created_at else "N/A" }}
+                                </td>
+
+                                <td>{{ record.action }}</td>
+
+                                <td>{{ record.previous_status or "N/A" }}</td>
+
+                                <td>{{ record.new_status or "N/A" }}</td>
+
+                                <td>{{ record.remarks or "No remarks" }}</td>
+
+                                <td>{{ record.actor_id }}</td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p>No approval history available.</p>
+
+        {% endif %}
+
+    </div>
+
+    <a class="back"
+       href="{{ url_for('main.manager') if current_user.role == 'manager' else url_for('main.employee') if current_user.role == 'employee' else url_for('main.admin') }}">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

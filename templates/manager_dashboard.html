@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseIQ - Manager Dashboard</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 25px;
+            margin: 0;
+            color: #263238;
+        }
+
+        .container { max-width: 1250px; margin: auto; }
+
+        .header {
+            background: #172554;
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .header a { color: white; }
+
+        h2 { color: #172554; }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-top: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000012;
+            overflow-x: auto;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .stat-card h3 { font-size: 14px; color: #64748b; }
+
+        .stat-card p {
+            font-size: 25px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th { background: #172554; color: white; }
+
+        button {
+            padding: 9px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            margin: 2px;
+        }
+
+        .approve { background: #16a34a; }
+        .reject { background: #dc2626; }
+        .settle { background: #2563eb; }
+        .return { background: #d97706; }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+        }
+
+        .success { background: #dcfce7; color: #166534; }
+        .warning { background: #fef3c7; color: #92400e; }
+        .error { background: #fee2e2; color: #991b1b; }
+
+        .ai-list li { margin: 12px 0; line-height: 1.5; }
+
+        .logout { display: inline-block; margin-top: 10px; }
+
+        .remarks-box {
+            width: 190px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>ExpenseIQ</h1>
+        <h2 style="color:white;">Manager Dashboard</h2>
+        <p>Welcome, {{ current_user.username }}!</p>
+        <a class="logout" href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- MANAGER ANALYTICS -->
+    <div class="card">
+        <h2>Manager Analytics Overview</h2>
+
+        <div class="cards">
+            <div class="stat-card">
+                <h3>Total Expenses</h3>
+                <p>{{ manager_analytics.total_expenses }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Spending</h3>
+                <p>₹{{ manager_analytics.total_spending }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Approved Expenses</h3>
+                <p>{{ manager_analytics.approved }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pending Expenses</h3>
+                <p>{{ manager_analytics.pending }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Rejected Expenses</h3>
+                <p>{{ manager_analytics.rejected }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Policy Review Required</h3>
+                <p>{{ manager_analytics.policy_review }}</p>
+            </div>
+        </div>
+
+        <p>
+            Policy Review Required represents expenses exceeding
+            the category limits configured in the analytics module.
+        </p>
+    </div>
+
+    <!-- FINANCIAL INSIGHTS -->
+    <div class="card">
+        <h2>AI Financial Insights</h2>
+
+        <div class="cards">
+            <div class="stat-card">
+                <h3>Total Spending</h3>
+                <p>₹{{ financial_insights.total_spending }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Average Expense</h3>
+                <p>₹{{ financial_insights.average_expense }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Highest Spending Category</h3>
+                <p>{{ financial_insights.highest_category }}</p>
+            </div>
+        </div>
+
+        <h3>Financial Observations</h3>
+        <ul class="ai-list">
+            {% for insight in financial_insights.insights %}
+                <li>{{ insight }}</li>
+            {% else %}
+                <li>No financial insights available.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- SPENDING RECOMMENDATIONS -->
+    <div class="card">
+        <h2>AI Spending Recommendations</h2>
+        <ul class="ai-list">
+            {% for recommendation in spending_recommendations %}
+                <li>{{ recommendation }}</li>
+            {% else %}
+                <li>No recommendations available.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- FUTURE EXPENSE PREDICTION -->
+    <div class="card">
+        <h2>Future Expense Prediction</h2>
+
+        <div class="cards">
+            <div class="stat-card">
+                <h3>Predicted Next Month Spending</h3>
+                <p>₹{{ expense_prediction.predicted_amount }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Average Monthly Spending</h3>
+                <p>₹{{ expense_prediction.average_monthly_spending }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Spending Trend</h3>
+                <p>{{ expense_prediction.trend }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Months Analyzed</h3>
+                <p>{{ expense_prediction.months_analyzed }}</p>
+            </div>
+        </div>
+
+        <p>{{ expense_prediction.message }}</p>
+    </div>
+
+    <!-- EXPENSE APPROVAL AND VALIDATION -->
+    <div class="card">
+        <h2>Employee Expense Requests</h2>
+
+        <table style="min-width:1450px;">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Employee ID</th>
+                    <th>Merchant</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Expense Status</th>
+                    <th>Validation</th>
+                    <th>Risk Level</th>
+                    <th>Validation Remarks</th>
+                    <th>Manager Remarks</th>
+                    <th>Reimbursement</th>
+                    <th>Approval History</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ expense.id }}</td>
+                    <td>{{ expense.user_id }}</td>
+                    <td>{{ expense.merchant or "Not provided" }}</td>
+                    <td>₹{{ "%.2f"|format(expense.amount or 0) }}</td>
+                    <td>{{ expense.category or "Uncategorized" }}</td>
+                    <td>{{ expense.description or "-" }}</td>
+                    <td>{{ expense.status }}</td>
+
+                    <td>
+                        {% if expense.validation_status == "Flagged" %}
+                            <strong style="color:#dc2626;">Flagged</strong>
+                        {% else %}
+                            <strong style="color:#16a34a;">
+                                {{ expense.validation_status or "Not Checked" }}
+                            </strong>
+                        {% endif %}
+
+                        {% if expense.is_duplicate %}
+                            <br><span style="color:#dc2626;">Possible Duplicate</span>
+                        {% endif %}
+
+                        {% if expense.is_suspicious %}
+                            <br><span style="color:#dc2626;">Suspicious Claim</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ expense.risk_level or "Low" }}</td>
+                    <td>{{ expense.validation_remarks or "No remarks" }}</td>
+                    <td>{{ expense.manager_remarks or "No remarks" }}</td>
+
+                    <td>
+                        {{ expense.reimbursement_status or "Not Paid" }}
+                        {% if expense.payment_date %}
+                            <br>{{ expense.payment_date.strftime("%d-%m-%Y") }}
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a href="{{ url_for('main.expense_history', expense_id=expense.id) }}">
+                            View History
+                        </a>
+                    </td>
+
+                    <td>
+                        {% if expense.status == "Pending" %}
+                            <form method="POST"
+                                  action="{{ url_for('main.review_expense', expense_id=expense.id) }}">
+
+                                <textarea
+                                    name="remarks"
+                                    class="remarks-box"
+                                    rows="3"
+                                    placeholder="Manager remarks (required for reject/return)"></textarea>
+
+                                <br>
+
+                                <button class="approve" name="action"
+                                        value="approve" type="submit">
+                                    Approve
+                                </button>
+
+                                <button class="reject" name="action"
+                                        value="reject" type="submit">
+                                    Reject
+                                </button>
+
+                                <button class="return" name="action"
+                                        value="return" type="submit">
+                                    Return
+                                </button>
+                            </form>
+
+                        {% elif expense.status == "Approved"
+                              and expense.reimbursement_status != "Paid" %}
+
+                            <form method="POST"
+                                  action="{{ url_for('main.settle_expense', expense_id=expense.id) }}">
+                                <button class="settle" type="submit">
+                                    Mark as Reimbursed
+                                </button>
+                            </form>
+
+                        {% elif expense.reimbursement_status == "Paid" %}
+                            <span style="color:green;">Paid ✓</span>
+                        {% else %}
+                            Completed
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="14">No expense requests available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- RECEIPT VERIFICATION -->
+    <div class="card">
+        <h2>Receipt Verification & Approval</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Receipt ID</th>
+                    <th>Employee ID</th>
+                    <th>Merchant</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Tax</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="receiptTableBody">
+                <tr>
+                    <td colspan="8">Loading receipts...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- RECEIPT VERIFICATION JAVASCRIPT -->
+<script>
+async function loadReceipts() {
+    const tbody = document.getElementById("receiptTableBody");
+
+    try {
+        const response = await fetch("/manager/receipts");
+
+        if (!response.ok) {
+            throw new Error("Unable to load receipts");
+        }
+
+        const data = await response.json();
+        const receipts = data.receipts || [];
+
+        tbody.innerHTML = "";
+
+        if (receipts.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="8">No receipts uploaded yet.</td></tr>';
+            return;
+        }
+
+        receipts.forEach(receipt => {
+            const row = document.createElement("tr");
+
+            const values = [
+                receipt.id,
+                receipt.employee_id,
+                receipt.merchant || "Not detected",
+                receipt.date || "Not detected",
+                receipt.amount != null ? "₹" + receipt.amount : "Not detected",
+                receipt.tax != null ? "₹" + receipt.tax : "Not detected",
+                receipt.status
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            if (receipt.status !== "Approved" &&
+                receipt.status !== "Rejected") {
+
+                const approve = document.createElement("button");
+                approve.textContent = "Approve";
+                approve.className = "approve";
+                approve.onclick = () =>
+                    reviewReceipt(receipt.id, "approve");
+
+                const reject = document.createElement("button");
+                reject.textContent = "Reject";
+                reject.className = "reject";
+                reject.onclick = () =>
+                    reviewReceipt(receipt.id, "reject");
+
+                actionCell.appendChild(approve);
+                actionCell.appendChild(reject);
+            } else {
+                actionCell.textContent = "Completed";
+            }
+
+            row.appendChild(actionCell);
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        tbody.innerHTML =
+            '<tr><td colspan="8">Error loading receipts.</td></tr>';
+        console.error(error);
+    }
+}
+
+async function reviewReceipt(id, action) {
+    if (!confirm("Are you sure you want to " + action + " this receipt?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/review-receipt/" + id, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ action: action })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Review failed");
+            return;
+        }
+
+        alert("Receipt " + action + " successful!");
+        loadReceipts();
+
+    } catch (error) {
+        alert("Unable to process receipt review.");
+        console.error(error);
+    }
+}
+
+loadReceipts();
+</script>
+
+</body>
+</html>

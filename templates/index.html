@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ExpenseIQ - Smart Expense Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>ExpenseIQ</h1>
+        <p>AI-Powered Expense Management System</p>
+    </header>
+
+    <main class="container">
+
+        <section class="summary">
+            <h2>Total Expenses</h2>
+            <h1>₹{{ "%.2f"|format(total) }}</h1>
+        </section>
+
+        <section class="card">
+            <h2>Add New Expense</h2>
+
+            <form method="POST">
+
+                <label>Merchant Name</label>
+                <input type="text" name="merchant"
+                       placeholder="Enter merchant name" required>
+
+                <label>Amount (₹)</label>
+                <input type="number" name="amount"
+                       step="0.01" min="0.01" required>
+
+                <label>Category</label>
+                <select name="category" required>
+                    <option value="">Select category</option>
+                    <option>Travel</option>
+                    <option>Food</option>
+                    <option>Accommodation</option>
+                    <option>Equipment</option>
+                    <option>Utilities</option>
+                    <option>Other</option>
+                </select>
+
+                <label>Description</label>
+                <textarea name="description"
+                          placeholder="Expense details"></textarea>
+
+                <button type="submit">Add Expense</button>
+
+            </form>
+        </section>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="card">
+            <h2>Expense History</h2>
+
+            <table>
+                <tr>
+                    <th>Merchant</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                </tr>
+
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ expense.merchant }}</td>
+                    <td>₹{{ "%.2f"|format(expense.amount) }}</td>
+                    <td>{{ expense.category }}</td>
+                    <td>{{ expense.status }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No expenses added yet.</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </section>
+
+    </main>
+
+</body>
+</html>

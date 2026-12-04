@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseIQ - User Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            padding: 25px;
+            color: #263238;
+        }
+
+        h1 { color: #172554; }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        input, select {
+            padding: 11px;
+            margin: 7px 5px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .delete { background: #dc2626; }
+
+        .back {
+            display: inline-block;
+            background: #172554;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        .message {
+            background: #dcfce7;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+        }
+
+        .action-form {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>ExpenseIQ - User Management</h1>
+
+<a class="back" href="{{ url_for('main.admin') }}">
+    Back to Admin Dashboard
+</a>
+
+{% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+        <div class="message">{{ message }}</div>
+    {% endfor %}
+{% endwith %}
+
+<div class="container">
+
+    <h2>Add New User</h2>
+
+    <form method="POST" action="{{ url_for('main.add_user') }}">
+
+        <input type="text"
+               name="username"
+               placeholder="Enter username"
+               required>
+
+        <input type="email"
+               name="email"
+               placeholder="Enter email"
+               required>
+
+        <input type="password"
+               name="password"
+               placeholder="Password (minimum 8 characters)"
+               minlength="8"
+               required>
+
+        <select name="role" required>
+            <option value="">Select Role</option>
+            <option value="employee">Employee</option>
+            <option value="manager">Manager</option>
+        </select>
+
+        <select name="department_id">
+            <option value="">Select Department</option>
+
+            {% for department in departments %}
+                <option value="{{ department.id }}">
+                    {{ department.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Add User</button>
+
+    </form>
+
+</div>
+
+<div class="container">
+
+    <h2>Registered Users</h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Update Role</th>
+                <th>Update Department</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for user in users %}
+
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role }}</td>
+
+                <td>
+                    {% if user.department %}
+                        {{ user.department.name }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>
+                    <form class="action-form"
+                          method="POST"
+                          action="{{ url_for('main.update_role', user_id=user.id) }}">
+
+                        <select name="role">
+                            <option value="admin"
+                                {% if user.role == 'admin' %}selected{% endif %}>
+                                Admin
+                            </option>
+
+                            <option value="manager"
+                                {% if user.role == 'manager' %}selected{% endif %}>
+                                Manager
+                            </option>
+
+                            <option value="employee"
+                                {% if user.role == 'employee' %}selected{% endif %}>
+                                Employee
+                            </option>
+                        </select>
+
+                        <button type="submit">Update</button>
+
+                    </form>
+                </td>
+
+                <td>
+                    {% if user.role == 'employee' %}
+
+                    <form class="action-form"
+                          method="POST"
+                          action="{{ url_for('main.update_department_assignment', user_id=user.id) }}">
+
+                        <select name="department_id" required>
+                            <option value="">Select Department</option>
+
+                            {% for department in departments %}
+                                <option value="{{ department.id }}"
+                                    {% if user.department_id == department.id %}selected{% endif %}>
+                                    {{ department.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <button type="submit">Assign</button>
+
+                    </form>
+
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if user.id != current_user.id %}
+
+                    <form method="POST"
+                          action="{{ url_for('main.delete_user', user_id=user.id) }}"
+                          onsubmit="return confirm('Are you sure you want to delete this user?');">
+
+                        <button class="delete" type="submit">
+                            Delete
+                        </button>
+
+                    </form>
+
+                    {% else %}
+                        Current Admin
+                    {% endif %}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</body>
+</html>
